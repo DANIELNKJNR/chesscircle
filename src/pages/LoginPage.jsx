@@ -17,7 +17,7 @@ export default function LoginPage() {
     setError('')
     setLoading(true)
     try {
-      await signIn(form) // AuthProvider picks up the new session and routes redirect automatically
+      await signIn(form) // AuthProvider picks up the new session and the route redirects automatically
     } catch (err) {
       setError(err.message)
     } finally {
@@ -38,6 +38,9 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <TextField id="email" name="email" type="email" label="Email" autoComplete="email" required value={form.email} onChange={update} />
         <TextField id="password" name="password" type="password" label="Password" autoComplete="current-password" required value={form.password} onChange={update} />
+        <div className="flex justify-end">
+          <Link to="/forgot-password" className="text-sm text-accent hover:underline">Forgot password?</Link>
+        </div>
         {error && <p role="alert" className="text-sm text-highlight">{error}</p>}
         <Button type="submit" loading={loading} className="w-full">Sign in</Button>
       </form>
