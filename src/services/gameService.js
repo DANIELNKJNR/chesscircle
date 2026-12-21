@@ -22,11 +22,12 @@ export async function saveLocalGame({ userId, result, termination, pgn, finalFen
   return data.id
 }
 
-// Newest first. Fetches limit+1 rows so we know whether another page exists.
+// Finished games only, newest first. Fetches limit+1 rows so we know whether another page exists.
 export async function getMyGames({ limit = 20, offset = 0 } = {}) {
   const { data, error } = await supabase
     .from('games')
     .select(LIST_COLUMNS)
+    .eq('status', 'finished')
     .order('finished_at', { ascending: false })
     .range(offset, offset + limit)
   if (error) throw error
@@ -43,7 +44,10 @@ export async function getGameById(id) {
 }
 
 async function countGames(result) {
-  let query = supabase.from('games').select('id', { count: 'exact', head: true })
+  let query = supabase
+    .from('games')
+    .select('id', { count: 'exact', head: true })
+    .eq('status', 'finished')
   if (result) query = query.eq('result', result)
   const { count, error } = await query
   if (error) throw error
