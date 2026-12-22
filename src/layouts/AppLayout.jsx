@@ -2,14 +2,15 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { MotionConfig, motion } from 'motion/react'
 import Sidebar from '../components/navigation/Sidebar'
 import BottomNav from '../components/navigation/BottomNav'
+import ActiveGameBanner from '../components/navigation/ActiveGameBanner'
 import Logo from '../components/brand/Logo'
 
 // Game screens that must fit the viewport exactly, with no page scrolling.
-const FIXED_VIEWPORT_ROUTES = ['/play']
+const FIXED_VIEWPORT_PREFIXES = ['/play/local', '/game/']
 
 export default function AppLayout() {
   const { pathname } = useLocation()
-  const fixed = FIXED_VIEWPORT_ROUTES.includes(pathname)
+  const fixed = FIXED_VIEWPORT_PREFIXES.some((prefix) => pathname.startsWith(prefix))
 
   return (
     <MotionConfig reducedMotion="user">
@@ -20,6 +21,7 @@ export default function AppLayout() {
       </header>
 
       <main className={`md:pl-20 lg:pl-60 ${fixed ? 'h-[calc(100dvh-3.5rem)] overflow-hidden md:h-dvh' : ''}`}>
+        {!fixed && <ActiveGameBanner />}
         <motion.div
           key={pathname}
           initial={{ opacity: 0, y: 8 }}

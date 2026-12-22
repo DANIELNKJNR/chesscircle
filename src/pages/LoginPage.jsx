@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import AuthLayout from '../layouts/AuthLayout'
 import TextField from '../components/ui/TextField'
 import Button from '../components/ui/Button'
 import { signIn } from '../services/authService'
 
 export default function LoginPage() {
+  const location = useLocation()
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -31,7 +32,10 @@ export default function LoginPage() {
       subtitle="Sign in to continue your games."
       footer={
         <>
-          New here? <Link to="/register" className="text-accent hover:underline">Create an account</Link>
+          New here?{' '}
+          <Link to="/register" state={location.state} className="text-accent hover:underline">
+            Create an account
+          </Link>
         </>
       }
     >

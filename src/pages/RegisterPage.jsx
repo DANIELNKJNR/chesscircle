@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import AuthLayout from '../layouts/AuthLayout'
 import TextField from '../components/ui/TextField'
 import Button from '../components/ui/Button'
@@ -9,6 +9,7 @@ import { isUsernameAvailable } from '../services/profileService'
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/
 
 export default function RegisterPage() {
+  const location = useLocation()
   const [form, setForm] = useState({ username: '', email: '', password: '' })
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
@@ -45,9 +46,17 @@ export default function RegisterPage() {
     }
   }
 
+  const signInLink = (
+    <Link to="/login" state={location.state} className="text-accent hover:underline">Sign in</Link>
+  )
+
   if (needsConfirmation) {
     return (
-      <AuthLayout title="Check your email" subtitle={`We sent a confirmation link to ${form.email}.`} footer={<Link to="/login" className="text-accent hover:underline">Back to sign in</Link>} />
+      <AuthLayout
+        title="Check your email"
+        subtitle={`We sent a confirmation link to ${form.email}.`}
+        footer={signInLink}
+      />
     )
   }
 
@@ -55,11 +64,7 @@ export default function RegisterPage() {
     <AuthLayout
       title="Join ChessCircle"
       subtitle="Chess is better together."
-      footer={
-        <>
-          Already have an account? <Link to="/login" className="text-accent hover:underline">Sign in</Link>
-        </>
-      }
+      footer={<>Already have an account? {signInLink}</>}
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <TextField id="username" name="username" label="Username" autoComplete="username" autoCapitalize="none" value={form.username} onChange={update} error={errors.username} />
