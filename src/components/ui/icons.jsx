@@ -55,3 +55,21 @@ export function DrawIcon({ size = 22, className = '' }) {
     </span>
   )
 }
+export const SoundOnIcon = (p) => (
+  <Svg {...p}><path d="M11 5L6 9H3v6h3l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></Svg>
+)
+export const SoundOffIcon = (p) => (
+  <Svg {...p}><path d="M11 5L6 9H3v6h3l5 4V5z" /><path d="M22 9l-6 6M16 9l6 6" /></Svg>
+)
+export const ChevronLeftIcon = (p) => (
+  <Svg {...p}><path d="M15 18l-6-6 6-6" /></Svg>
+)
+export const ChevronRightIcon = (p) => (
+  <Svg {...p}><path d="M9 18l6-6-6-6" /></Svg>
+)
+export const ChevronsLeftIcon = (p) => (
+  <Svg {...p}><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5" /></Svg>
+)
+export const ChevronsRightIcon = (p) => (
+  <Svg {...p}><path d="M13 17l5-5-5-5M6 17l5-5-5-5" /></Svg>
+)

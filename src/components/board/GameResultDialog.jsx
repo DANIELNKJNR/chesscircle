@@ -53,8 +53,9 @@ const KINDS = {
   loss: { icon: FlagIcon, style: 'bg-elevated text-muted' },
 }
 
-// viewerColor is optional. Pass 'white' or 'black' (online games, Stage 2)
-// to get "You won!" / "You lost". Without it the popup names the winning side.
+// viewerColor is optional: with it the popup says "You won!" / "You lost", without it the winning side is named.
+// extra: optional content shown under the result (rating change). actions: optional custom buttons
+// [{ label, onClick, variant, disabled }]. Without actions the original New game / Review buttons show.
 export default function GameResultDialog({
   open,
   result,
@@ -66,6 +67,8 @@ export default function GameResultDialog({
   onReview,
   onNewGame,
   onClose,
+  extra = null,
+  actions = null,
 }) {
   const [ready, setReady] = useState(false)
 
@@ -88,7 +91,7 @@ export default function GameResultDialog({
   }, [show, onClose])
 
   let kind = 'win'
-  let title 
+  let title
   if (result === 'draw') {
     kind = 'draw'
     title = 'Draw'
@@ -171,25 +174,54 @@ export default function GameResultDialog({
               {terminationLabel(termination)}
             </motion.p>
 
+            {extra && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.38 }}
+              >
+                {extra}
+              </motion.div>
+            )}
+
             <motion.div
               className="mt-6 space-y-2.5"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
+              transition={{ delay: 0.45 }}
             >
-              <Button autoFocus className="w-full" onClick={onNewGame}>New game</Button>
-              <Button variant="ghost" className="w-full" disabled={!canReview} onClick={onReview}>
-                Review game
-              </Button>
+              {actions ? (
+                actions.map((a, i) => (
+                  <Button
+                    key={a.label}
+                    autoFocus={i === 0}
+                    variant={a.variant ?? 'ghost'}
+                    className="w-full"
+                    disabled={a.disabled}
+                    onClick={a.onClick}
+                  >
+                    {a.label}
+                  </Button>
+                ))
+              ) : (
+                <>
+                  <Button autoFocus className="w-full" onClick={onNewGame}>New game</Button>
+                  <Button variant="ghost" className="w-full" disabled={!canReview} onClick={onReview}>
+                    Review game
+                  </Button>
+                </>
+              )}
               <button
                 onClick={onClose}
                 className="min-h-11 w-full rounded-lg text-sm text-muted transition-colors hover:text-ink"
               >
                 Close
               </button>
-              <div className="min-h-5">
-                <SaveStatus saveState={saveState} onRetry={onRetry} />
-              </div>
+              {!actions && (
+                <div className="min-h-5">
+                  <SaveStatus saveState={saveState} onRetry={onRetry} />
+                </div>
+              )}
             </motion.div>
           </motion.div>
         </motion.div>

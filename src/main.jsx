@@ -4,6 +4,7 @@ import { Provider } from 'react-redux'
 import { BrowserRouter } from 'react-router-dom'
 import { store } from './app/store'
 import AuthProvider from './features/auth/AuthProvider'
+import BootGate from './components/brand/BootGate'
 import App from './App'
 import './index.css'
 
@@ -12,7 +13,9 @@ createRoot(document.getElementById('root')).render(
     <Provider store={store}>
       <AuthProvider>
         <BrowserRouter>
-          <App />
+          <BootGate>
+            <App />
+          </BootGate>
         </BrowserRouter>
       </AuthProvider>
     </Provider>
