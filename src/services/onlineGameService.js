@@ -85,7 +85,7 @@ export const claimTimeout = (gameId) => rpc('claim_timeout', { p_game_id: gameId
 
 // ----- Moves (goes through the Edge Function) -----
 export async function makeMove({ gameId, from, to, promotion }) {
-  const { data, error } = await supabase.functions.invoke('make-move', {
+  const { data, error } = await supabase.functions.invoke('clever-worker', {
     body: { gameId, from, to, promotion },
   })
   if (error) {

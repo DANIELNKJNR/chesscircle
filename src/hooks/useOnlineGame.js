@@ -115,13 +115,19 @@ export function useOnlineGame({ gameId, userId, onOwnMove }) {
   const shownPly = isLive ? moves.length : viewPly
   const turnColor = moves.length % 2 === 0 ? 'white' : 'black'
 
-  let displayFen = liveFen
+  // The position on screen: an older move while reviewing, our not-yet-confirmed move, or the live position.
+  const displayFen = !isLive
+    ? shownPly === 0
+      ? START_FEN
+      : moves[shownPly - 1].fen_after
+    : optimisticActive
+      ? optimistic.fen
+      : liveFen
+
   let lastMove = null
   if (!isLive) {
-    displayFen = shownPly === 0 ? START_FEN : moves[shownPly - 1].fen_after
     lastMove = shownPly > 0 ? uciToSquares(moves[shownPly - 1].uci) : null
   } else if (optimisticActive) {
-    displayFen = optimistic.fen
     lastMove = { from: optimistic.from, to: optimistic.to }
   } else if (moves.length > 0) {
     lastMove = uciToSquares(moves[moves.length - 1].uci)
