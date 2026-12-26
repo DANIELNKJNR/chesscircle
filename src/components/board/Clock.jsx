@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 function format(ms) {
   if (ms < 10000) return `0:${(ms / 1000).toFixed(1).padStart(4, '0')}` // tenths under 10 seconds
@@ -6,11 +6,11 @@ function format(ms) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
-// baseMs is the time left as of `since` (the server's timestamp of the last move).
+// baseMs is the time left as of `since` (a server timestamp in ms).
 // While running, the display counts down against the server's clock, corrected by offsetMs.
+// onLowTime(secondsLeft) is called once per second during the last 10 seconds.
 export default function Clock({ baseMs, since, running, offsetMs, forceZero = false, onFlag, onLowTime }) {
   const [now, setNow] = useState(Date.now)
-  const lowRef = useRef(false)
 
   useEffect(() => {
     if (!running) return
@@ -25,15 +25,15 @@ export default function Clock({ baseMs, since, running, offsetMs, forceZero = fa
 
   const expired = running && remaining <= 0
   const isLow = running && remaining > 0 && remaining < 10000
+  const secondsLeft = Math.ceil(remaining / 1000)
 
   useEffect(() => {
     if (expired) onFlag?.()
   }, [expired, onFlag])
 
   useEffect(() => {
-    if (isLow && !lowRef.current) onLowTime?.()
-    lowRef.current = isLow
-  }, [isLow, onLowTime])
+    if (isLow) onLowTime?.(secondsLeft)
+  }, [isLow, secondsLeft, onLowTime])
 
   let style = 'bg-elevated text-muted'
   if (running) style = isLow ? 'bg-highlight text-bg' : 'bg-ink text-bg'

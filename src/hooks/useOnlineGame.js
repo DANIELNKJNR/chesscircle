@@ -20,6 +20,14 @@ function reducer(state, action) {
       // only accept the next move in order; a gap triggers a full reload below
       if (action.move.ply !== state.moves.length + 1) return state
       return { ...state, moves: [...state.moves, action.move] }
+    case 'confirmed': {
+      // the server accepted our move: apply its reply directly, no refetch needed
+      if (!state.game) return state
+      const next = { ...state }
+      if (action.move.ply === state.moves.length + 1) next.moves = [...state.moves, action.move]
+      if (action.game.ply_count >= state.game.ply_count) next.game = { ...state.game, ...action.game }
+      return next
+    }
     default:
       return state
   }
@@ -29,7 +37,7 @@ const uciToSquares = (uci) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4) })
 
 // Everything the online board needs: loading, live sync, reconnection, moving, reviewing.
 // The server is the referee: moves are applied optimistically, then confirmed or undone.
-export function useOnlineGame({ gameId, userId, onOwnMove }) {
+export function useOnlineGame({ gameId, userId, offsetMs = 0, onOwnMove, onRejected }) {
   const [state, dispatch] = useReducer(reducer, initialState)
   const [onlineIds, setOnlineIds] = useState([])
   const [presenceReady, setPresenceReady] = useState(false)
@@ -96,9 +104,19 @@ export function useOnlineGame({ gameId, userId, onOwnMove }) {
   // Safety net: if the game says it has more moves than we hold, reload.
   useEffect(() => {
     if (plyCount === undefined || plyCount === moves.length) return
-    const t = setTimeout(refetch, 1500)
+    const t = setTimeout(refetch, 800)
     return () => clearTimeout(t)
   }, [plyCount, moves.length, refetch])
+
+  // Safety net: never leave the board locked waiting for the server.
+  useEffect(() => {
+    if (!optimistic) return
+    const t = setTimeout(() => {
+      setOptimistic(null)
+      refetch()
+    }, 6000)
+    return () => clearTimeout(t)
+  }, [optimistic, refetch])
 
   const myColor = game
     ? game.white_id === userId
@@ -171,17 +189,45 @@ export function useOnlineGame({ gameId, userId, onOwnMove }) {
       return false
     }
     const baseLen = moves.length
-    setOptimistic({ baseLen, from, to, fen: probe.fen() })
+    setOptimistic({ baseLen, from, to, fen: probe.fen(), at: Date.now() + offsetMs })
     setSelected(null)
     setPendingPromotion(null)
     setError(null)
     onOwnMove?.({ san: move.san, ply: baseLen + 1 })
 
     makeMove({ gameId, from, to, promotion })
-      .then(() => refetch())
+      .then((res) => {
+        const patch = {
+          fen: res.fen,
+          ply_count: res.ply,
+          white_time_ms: res.white_time_ms,
+          black_time_ms: res.black_time_ms,
+        }
+        if (res.last_move_at) patch.last_move_at = res.last_move_at
+        if (res.finished) {
+          patch.status = 'finished'
+          patch.result = res.result
+          patch.termination = res.termination
+        }
+        dispatch({
+          type: 'confirmed',
+          game: patch,
+          move: {
+            ply: res.ply,
+            san: move.san,
+            uci: from + to + (promotion ?? ''),
+            fen_after: res.fen,
+            white_time_ms: res.white_time_ms,
+            black_time_ms: res.black_time_ms,
+          },
+        })
+        setOptimistic(null)
+        if (res.finished) refetch() // pick up the saved move text and rating changes
+      })
       .catch((err) => {
         setOptimistic(null) // the server said no: the piece snaps back
         setError(err)
+        onRejected?.(err)
         refetch()
       })
     return true
@@ -234,6 +280,7 @@ export function useOnlineGame({ gameId, userId, onOwnMove }) {
     canMove,
     isLive,
     shownPly,
+    optimistic,
     optimisticActive,
     onlineIds,
     presenceReady,

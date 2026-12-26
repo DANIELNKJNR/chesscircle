@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Chessboard } from 'react-chessboard'
 import { useReducedMotion } from 'motion/react'
 
@@ -7,6 +8,16 @@ const DARK = { backgroundColor: '#68796D' }
 // The ONLY file that talks to react-chessboard. If the library API changes, fix it here.
 export default function ChessBoard({ fen, orientation = 'white', squareStyles, interactive = true, onSquareClick, onMove }) {
   const reduceMotion = useReducedMotion()
+  const lastTap = useRef({ square: null, time: 0 })
+
+  // Some phones report one tap as both a piece click and a square click. Count it once.
+  function handleTap(square) {
+    if (!square) return
+    const now = performance.now()
+    if (lastTap.current.square === square && now - lastTap.current.time < 200) return
+    lastTap.current = { square, time: now }
+    onSquareClick(square)
+  }
 
   const options = {
     id: 'chesscircle-board',
@@ -26,7 +37,8 @@ export default function ChessBoard({ fen, orientation = 'white', squareStyles, i
       if (!targetSquare) return false
       return onMove(sourceSquare, targetSquare)
     },
-    onSquareClick: ({ square }) => onSquareClick(square),
+    onSquareClick: ({ square }) => handleTap(square),
+    onPieceClick: ({ square }) => handleTap(square),
   }
 
   // touch-none stops the page scrolling while you drag a piece on a phone.
