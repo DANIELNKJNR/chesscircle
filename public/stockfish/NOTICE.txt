@@ -1,0 +1,5 @@
+ChessCircle uses the Stockfish chess engine, compiled to WebAssembly by Stockfish.js.
+Stockfish and Stockfish.js are licensed under the GNU General Public License v3 (see COPYING.txt).
+Source code:
+  Stockfish    https://github.com/official-stockfish/Stockfish
+  Stockfish.js https://github.com/nmrugg/stockfish.js

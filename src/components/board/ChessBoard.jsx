@@ -6,7 +6,16 @@ const LIGHT = { backgroundColor: '#E8E0D2' }
 const DARK = { backgroundColor: '#68796D' }
 
 // The ONLY file that talks to react-chessboard. If the library API changes, fix it here.
-export default function ChessBoard({ fen, orientation = 'white', squareStyles, interactive = true, onSquareClick, onMove }) {
+// arrows: [{ startSquare: 'e2', endSquare: 'e4', color: '#8973FF' }]
+export default function ChessBoard({
+  fen,
+  orientation = 'white',
+  squareStyles,
+  arrows = [],
+  interactive = true,
+  onSquareClick,
+  onMove,
+}) {
   const reduceMotion = useReducedMotion()
   const lastTap = useRef({ square: null, time: 0 })
 
@@ -28,6 +37,7 @@ export default function ChessBoard({ fen, orientation = 'white', squareStyles, i
     lightSquareStyle: LIGHT,
     darkSquareStyle: DARK,
     squareStyles,
+    arrows,
     boardStyle: {
       borderRadius: '8px',
       overflow: 'hidden',
