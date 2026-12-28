@@ -6,6 +6,7 @@ import { useOnlineGame } from '../hooks/useOnlineGame'
 import { useServerClock } from '../hooks/useServerClock'
 import { useGamePlayers } from '../hooks/useGamePlayers'
 import { useVoiceCall } from '../hooks/useVoiceCall'
+import { useGameToasts } from '../hooks/useGameToasts'
 import { getMaterial } from '../chess/material'
 import { formatTimeControl } from '../chess/timeControls'
 import { parseTs } from '../utils/time'
@@ -90,9 +91,16 @@ function LiveGame({ gameId }) {
   const { players, ratings } = useGamePlayers(gameId, game?.white_id, game?.black_id, game?.category)
 
   // Voice is only for casual games (the database enforces this too).
-  const voiceAllowed = !!game && game.mode === 'online' && !!myColor
+  const voiceAllowed = !!game && game.mode === 'online' && !game.rated && !!myColor
   const voice = useVoiceCall({ gameId, userId, enabled: voiceAllowed })
   const voicePhase = voice.phase
+
+  useGameToasts({
+    opponentId: game ? (myColor === 'white' ? game.black_id : game.white_id) : null,
+    onlineIds: g.onlineIds,
+    presenceReady: g.presenceReady,
+    active: game?.status === 'active',
+  })
 
   const movesCount = moves.length
   const gameStatus = game?.status

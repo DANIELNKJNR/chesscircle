@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase'
 
-const LIST_COLUMNS = 'id, result, termination, mode, pgn, final_fen, finished_at'
+const LIST_COLUMNS =
+  'id, result, termination, mode, pgn, final_fen, finished_at, white_id, black_id, rated, time_control, white_rating_change, black_rating_change'
 
 // RLS only allows this insert for the logged-in user as white, with no black player, in 'local' mode.
 // Returns the new game's id so the UI can link to the replay.
@@ -43,24 +44,18 @@ export async function getGameById(id) {
   return data
 }
 
-async function countGames(result) {
-  let query = supabase
-    .from('games')
-    .select('id', { count: 'exact', head: true })
-    .eq('status', 'finished')
-  if (result) query = query.eq('result', result)
-  const { count, error } = await query
+// Online record and pass-and-play count, calculated in the database (nothing is downloaded).
+export async function getMyStats() {
+  const { data, error } = await supabase.rpc('my_game_stats')
   if (error) throw error
-  return count ?? 0
+  return data
 }
 
-// Counts only (no rows downloaded), so it stays cheap as history grows.
-export async function getGameStats() {
-  const [total, white, black, draw] = await Promise.all([
-    countGames(),
-    countGames('white'),
-    countGames('black'),
-    countGames('draw'),
-  ])
-  return { total, white, black, draw }
+// The other player's id for each online game in a list.
+export function opponentIds(games, myId) {
+  const ids = games
+    .filter((g) => g.mode === 'online')
+    .map((g) => (g.white_id === myId ? g.black_id : g.white_id))
+    .filter(Boolean)
+  return [...new Set(ids)]
 }

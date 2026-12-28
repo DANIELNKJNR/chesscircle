@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { store } from './app/store'
 import AuthProvider from './features/auth/AuthProvider'
 import BootGate from './components/brand/BootGate'
+import ToastProvider from './components/ui/ToastProvider'
 import App from './App'
 import './index.css'
 
@@ -14,7 +15,9 @@ createRoot(document.getElementById('root')).render(
       <AuthProvider>
         <BrowserRouter>
           <BootGate>
-            <App />
+            <ToastProvider>
+              <App />
+            </ToastProvider>
           </BootGate>
         </BrowserRouter>
       </AuthProvider>
