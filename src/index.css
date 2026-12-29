@@ -165,3 +165,9 @@ body::after {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Never let the page scroll sideways */
+html,
+body {
+  overflow-x: clip;
+}

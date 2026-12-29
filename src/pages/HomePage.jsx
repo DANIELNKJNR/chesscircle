@@ -96,7 +96,7 @@ export default function HomePage() {
   const hasOnlineGames = !!stats && stats.online_total > 0
 
   return (
-    <div className="max-w-6xl space-y-6">
+    <div className="w-full min-w-0 max-w-6xl space-y-6">
       <header>
         <p className="eyebrow">Make your next move</p>
         {profile ? (
@@ -106,10 +106,10 @@ export default function HomePage() {
         )}
       </header>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         {/* Hero */}
-        <section className="glass relative overflow-hidden rounded-2xl p-6 sm:p-8 xl:col-start-1">
-          <div className="grid items-center gap-6 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <section className="glass relative min-w-0 overflow-hidden rounded-2xl p-6 sm:p-8 xl:col-start-1">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 sm:grid-cols-[minmax(0,1fr)_auto]">
             <div>
               <p className="eyebrow">Chess is better together</p>
               <h2 className="mt-2 font-display text-3xl font-bold leading-tight sm:text-4xl">
@@ -118,7 +118,7 @@ export default function HomePage() {
                 starts here.
               </h2>
               <p className="mt-3 max-w-md text-muted">
-                Play a rated match, challenge a friend with a link, then talk it through on voice.
+                Play rated, challenge a friend, then talk it through on voice.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
@@ -142,7 +142,7 @@ export default function HomePage() {
         </section>
 
         {/* Your journey */}
-        <section className="glass rounded-2xl p-5 xl:col-start-2 xl:row-span-3 xl:row-start-1 xl:self-start">
+        <section className="glass min-w-0 rounded-2xl p-5 xl:col-start-2 xl:row-span-3 xl:row-start-1 xl:self-start">
           <p className="eyebrow">Your journey</p>
           <div className="mt-4 flex items-center gap-3">
             <Avatar profile={profile} size="md" />
@@ -186,7 +186,7 @@ export default function HomePage() {
         </section>
 
         {/* Quick actions */}
-        <section aria-label="Quick actions" className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:col-start-1">
+        <section aria-label="Quick actions" className="grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:grid-cols-[repeat(4,minmax(0,1fr))] xl:col-start-1">
           {ACTIONS.map(({ to, title, text, icon: Icon, tone }) => (
             <Link
               key={to}
@@ -201,7 +201,7 @@ export default function HomePage() {
         </section>
 
         {/* Recent games */}
-        <section className="space-y-3 xl:col-start-1">
+        <section className="min-w-0 space-y-3 xl:col-start-1">
           <div className="flex items-baseline justify-between">
             <h2 className="font-display text-lg font-semibold">Recent games</h2>
             {data.games.length > 0 && (
