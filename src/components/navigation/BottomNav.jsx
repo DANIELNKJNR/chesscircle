@@ -6,10 +6,10 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="glass-bar fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <div className="grid grid-cols-4">
-        {navItems.map(({ to, label, icon: Icon, end }) => (
+        {navItems.map(({ to, label, icon: Icon, end, tone }) => (
           <NavLink
             key={to}
             to={to}
@@ -25,11 +25,11 @@ export default function BottomNav() {
                 {isActive && (
                   <motion.span
                     layoutId="bottom-active"
-                    className="absolute top-0 h-0.5 w-8 rounded-full bg-accent"
+                    className="absolute top-0 h-0.5 w-8 rounded-full bg-flame shadow-[0_0_12px_rgba(255,122,47,0.8)]"
                     transition={{ type: 'spring', stiffness: 500, damping: 40 }}
                   />
                 )}
-                <Icon className={isActive ? 'text-accent' : ''} />
+                <Icon className={`${tone} ${isActive ? '' : 'opacity-70'}`} />
                 {label}
               </>
             )}

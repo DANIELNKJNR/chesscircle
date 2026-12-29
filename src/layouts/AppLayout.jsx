@@ -16,7 +16,7 @@ export default function AppLayout() {
     <MotionConfig reducedMotion="user">
       <Sidebar />
 
-      <header className="sticky top-0 z-10 flex h-14 items-center border-b border-white/10 bg-bg/90 px-5 backdrop-blur md:hidden">
+      <header className="sticky top-0 z-10 flex h-14 items-center glass-bar border-b px-5 md:hidden">
         <Logo size={24} />
       </header>
 

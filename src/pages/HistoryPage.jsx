@@ -90,7 +90,7 @@ export default function HistoryPage() {
             <EmptyState title="No games yet" message="Finish a game and it will be saved here automatically.">
               <Link
                 to="/play"
-                className="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-semibold text-bg transition hover:brightness-110"
+                className="inline-flex min-h-11 items-center rounded-lg bg-flame shadow-[0_10px_28px_-10px_rgba(255,122,47,0.75)] px-5 font-semibold text-bg transition hover:brightness-110"
               >
                 Play a game
               </Link>

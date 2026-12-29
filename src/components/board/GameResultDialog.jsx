@@ -118,7 +118,7 @@ export default function GameResultDialog({
             role="dialog"
             aria-modal="true"
             aria-labelledby="result-title"
-            className="relative w-full max-w-sm rounded-2xl border border-white/10 bg-surface p-6 text-center shadow-2xl"
+            className="relative w-full max-w-sm glass-strong rounded-2xl p-6 text-center"
             initial={{ opacity: 0, scale: 0.9, y: 24 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 12 }}

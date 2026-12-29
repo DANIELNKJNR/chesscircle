@@ -59,7 +59,7 @@ export default function ResetPasswordPage() {
       <AuthLayout title="Password updated" subtitle="Your password has been changed. You’re signed in.">
         <Link
           to="/"
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-accent px-5 font-semibold text-bg transition hover:brightness-110"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-flame shadow-[0_10px_28px_-10px_rgba(255,122,47,0.75)] px-5 font-semibold text-bg transition hover:brightness-110"
         >
           Continue to ChessCircle
         </Link>

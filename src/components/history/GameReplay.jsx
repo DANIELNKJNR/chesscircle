@@ -19,7 +19,7 @@ function ControlButton({ children, primary = false, ...props }) {
       type="button"
       className={`min-h-11 rounded-lg border text-sm font-semibold transition-colors disabled:opacity-40 ${
         primary
-          ? 'border-transparent bg-accent text-bg hover:brightness-110'
+          ? 'border-transparent bg-flame text-bg hover:brightness-110'
           : 'border-white/10 text-ink hover:bg-elevated'
       }`}
       {...props}

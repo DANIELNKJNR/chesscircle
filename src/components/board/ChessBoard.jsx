@@ -13,6 +13,8 @@ export default function ChessBoard({
   squareStyles,
   arrows = [],
   interactive = true,
+  lockTouch = true,
+  boardId = 'chesscircle-board',
   onSquareClick,
   onMove,
 }) {
@@ -29,7 +31,7 @@ export default function ChessBoard({
   }
 
   const options = {
-    id: 'chesscircle-board',
+    id: boardId,
     position: fen,
     boardOrientation: orientation,
     allowDragging: interactive,
@@ -51,9 +53,9 @@ export default function ChessBoard({
     onPieceClick: ({ square }) => handleTap(square),
   }
 
-  // touch-none stops the page scrolling while you drag a piece on a phone.
+  // touch-none stops the page scrolling while you drag a piece on a phone (not wanted on decorative boards).
   return (
-    <div className="w-full touch-none select-none">
+    <div className={`w-full select-none ${lockTouch ? 'touch-none' : ''}`}>
       <Chessboard options={options} />
     </div>
   )

@@ -10,34 +10,32 @@ const itemBase =
 
 export default function Sidebar() {
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 hidden w-20 flex-col border-r border-white/10 bg-surface p-3 md:flex lg:w-60">
+    <aside className="glass-bar fixed inset-y-0 left-0 z-20 hidden w-20 flex-col border-r p-3 md:flex lg:w-60">
       <div className="flex h-12 items-center justify-center lg:justify-start lg:px-3">
         <div className="lg:hidden"><Logo showWordmark={false} /></div>
         <div className="hidden lg:block"><Logo /></div>
       </div>
 
       <nav className="mt-6 flex flex-1 flex-col gap-1">
-        {navItems.map(({ to, label, icon: Icon, end }) => (
+        {navItems.map(({ to, label, icon: Icon, end, tone }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
             title={label}
             aria-label={label}
-            className={({ isActive }) =>
-              `${itemBase} ${isActive ? 'text-ink' : 'text-muted hover:text-ink'}`
-            }
+            className={({ isActive }) => `${itemBase} ${isActive ? 'text-ink' : 'text-muted hover:text-ink'}`}
           >
             {({ isActive }) => (
               <>
                 {isActive && (
                   <motion.span
                     layoutId="sidebar-active"
-                    className="absolute inset-0 rounded-lg bg-elevated"
+                    className="absolute inset-0 rounded-lg bg-white/[0.07] ring-1 ring-white/10"
                     transition={{ type: 'spring', stiffness: 500, damping: 40 }}
                   />
                 )}
-                <Icon className="relative" />
+                <Icon className={`relative ${tone}`} />
                 <span className="relative hidden lg:inline">{label}</span>
               </>
             )}

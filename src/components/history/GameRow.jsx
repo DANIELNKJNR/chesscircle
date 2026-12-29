@@ -36,7 +36,7 @@ export default function GameRow({ game, myId, opponent }) {
   return (
     <Link
       to={`/history/${game.id}`}
-      className="flex min-h-16 items-center gap-4 px-4 py-3 transition-colors hover:bg-surface"
+      className="flex min-h-16 items-center gap-4 px-4 py-3 transition-colors hover:bg-white/5"
     >
       {online ? (
         <Avatar profile={opponent} size="sm" />

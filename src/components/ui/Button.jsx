@@ -1,8 +1,9 @@
 import { motion } from 'motion/react'
 
 const variants = {
-  primary: 'bg-accent text-bg hover:brightness-110',
-  ghost: 'bg-transparent text-ink border border-white/10 hover:bg-elevated',
+  primary:
+    'bg-flame text-bg shadow-[0_10px_28px_-10px_rgba(255,122,47,0.75)] hover:brightness-110 disabled:shadow-none',
+  ghost: 'border border-white/10 bg-white/[0.04] text-ink hover:bg-white/10',
 }
 
 export default function Button({

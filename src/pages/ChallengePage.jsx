@@ -142,7 +142,7 @@ export default function ChallengePage() {
           {challenge.status === 'accepted' && challenge.is_mine && challenge.game_id ? (
             <Link
               to={`/game/${challenge.game_id}`}
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-accent px-5 font-semibold text-bg transition hover:brightness-110"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-flame shadow-[0_10px_28px_-10px_rgba(255,122,47,0.75)] px-5 font-semibold text-bg transition hover:brightness-110"
             >
               Go to the game
             </Link>
