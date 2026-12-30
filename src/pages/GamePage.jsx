@@ -6,6 +6,7 @@ import { useOnlineGame } from '../hooks/useOnlineGame'
 import { useServerClock } from '../hooks/useServerClock'
 import { useGamePlayers } from '../hooks/useGamePlayers'
 import { useVoiceCall } from '../hooks/useVoiceCall'
+import { useGameChat } from '../hooks/useGameChat'
 import { useGameToasts } from '../hooks/useGameToasts'
 import { getMaterial } from '../chess/material'
 import { formatTimeControl } from '../chess/timeControls'
@@ -47,6 +48,9 @@ import MoveList from '../components/board/MoveList'
 import MoveStrip from '../components/board/MoveStrip'
 import VoiceBar from '../components/voice/VoiceBar'
 import VoiceAudio from '../components/voice/VoiceAudio'
+import ChatPanel from '../components/chat/ChatPanel'
+import ChatSheet from '../components/chat/ChatSheet'
+import ChatButton from '../components/chat/ChatButton'
 import Button from '../components/ui/Button'
 import Skeleton from '../components/ui/Skeleton'
 import EmptyState from '../components/ui/EmptyState'
@@ -55,6 +59,14 @@ export default function GamePage() {
   const { gameId } = useParams()
   // key: a rematch navigates to a new game id and must start with fresh state
   return <LiveGame key={gameId} gameId={gameId} />
+}
+
+function readChatMuted() {
+  try {
+    return localStorage.getItem('cc_chat_muted') === '1'
+  } catch {
+    return false
+  }
 }
 
 function LiveGame({ gameId }) {
@@ -71,6 +83,9 @@ function LiveGame({ gameId }) {
   const [dismissedResult, setDismissedResult] = useState(false)
   const [actionError, setActionError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false) // the sheet on phones and tablets
+  const [sideTab, setSideTab] = useState('moves') // the tabs on large screens
+  const [chatMuted, setChatMuted] = useState(readChatMuted)
 
   const handleOwnMove = useCallback(({ san, ply }) => {
     playedPly.current = ply
@@ -90,9 +105,9 @@ function LiveGame({ gameId }) {
   const { game, moves, status, myColor, refetch } = g
   const { players, ratings } = useGamePlayers(gameId, game?.white_id, game?.black_id, game?.category)
 
-  // Voice is only for casual games (the database enforces this too).
-  const voiceAllowed = !!game && game.mode === 'online' && !game.rated && !!myColor
-  const voice = useVoiceCall({ gameId, userId, enabled: voiceAllowed })
+  // Voice and chat work in every online game, rated or casual.
+  const online = !!game && game.mode === 'online' && !!myColor
+  const voice = useVoiceCall({ gameId, userId, enabled: online })
   const voicePhase = voice.phase
 
   useGameToasts({
@@ -101,6 +116,13 @@ function LiveGame({ gameId }) {
     presenceReady: g.presenceReady,
     active: game?.status === 'active',
   })
+
+  // A soft ping when the opponent writes while the chat is closed.
+  const chatVisible = chatOpen || sideTab === 'chat'
+  const handleIncomingChat = useCallback(() => {
+    if (!chatMuted && !chatVisible) playNotify()
+  }, [chatMuted, chatVisible])
+  const chat = useGameChat({ gameId, userId, enabled: online, onIncoming: handleIncomingChat })
 
   const movesCount = moves.length
   const gameStatus = game?.status
@@ -215,6 +237,26 @@ function LiveGame({ gameId }) {
     const next = !soundOn
     setSoundEnabled(next)
     setSoundOn(next)
+  }
+
+  function toggleChatMuted() {
+    const next = !chatMuted
+    try {
+      localStorage.setItem('cc_chat_muted', next ? '1' : '0')
+    } catch {
+      // ignore
+    }
+    setChatMuted(next)
+  }
+
+  function closeChat() {
+    setChatOpen(false)
+    chat.markSeen()
+  }
+
+  function switchTab(tab) {
+    if (sideTab === 'chat' && tab !== 'chat') chat.markSeen()
+    setSideTab(tab)
   }
 
   if (status === 'loading') {
@@ -401,6 +443,26 @@ function LiveGame({ gameId }) {
     resultExtra = <p className="mt-3 text-sm text-muted">Updating rating…</p>
   }
 
+  // ----- Chat -----
+  const shownMessages = chatMuted ? chat.messages.filter((m) => m.sender_id === userId) : chat.messages
+  const unread =
+    chatMuted || chatVisible
+      ? 0
+      : chat.messages.filter((m) => m.sender_id !== userId && m.id > chat.seenId).length
+
+  const chatPanel = (autoFocus) => (
+    <ChatPanel
+      messages={shownMessages}
+      myId={userId}
+      status={chat.status}
+      onSend={chat.send}
+      muted={chatMuted}
+      onToggleMuted={toggleChatMuted}
+      autoFocus={autoFocus}
+      className="min-h-0 flex-1"
+    />
+  )
+
   const resignLabel = game.ply_count < 2 ? 'Abort' : 'Resign'
   const controlProps = {
     canOfferDraw,
@@ -411,6 +473,11 @@ function LiveGame({ gameId }) {
     soundOn,
     onToggleSound: toggleSound,
   }
+
+  const tabClass = (tab) =>
+    `-mb-px min-h-10 border-b-2 px-3 text-sm font-semibold transition-colors ${
+      sideTab === tab ? 'border-flame text-ink' : 'border-transparent text-muted hover:text-ink'
+    }`
 
   return (
     <div className="flex h-full flex-col gap-2 xl:grid xl:grid-cols-[minmax(0,1fr)_22rem] xl:grid-rows-[minmax(0,1fr)] xl:gap-6">
@@ -438,20 +505,24 @@ function LiveGame({ gameId }) {
 
       {/* Phones and tablets */}
       <div className="space-y-1 xl:hidden">
-        <div className="flex h-9 items-center justify-between gap-3">
+        <div className="flex h-10 items-center justify-between gap-2">
           {aborted ? (
-            <p className="text-sm font-semibold">Game aborted</p>
+            <p className="min-w-0 truncate text-sm font-semibold">Game aborted</p>
           ) : (
             <GameStatusBanner compact status={bannerStatus} turn={turnLetter} />
           )}
-          <ReviewNav compact ply={g.shownPly} total={moves.length} onChange={g.goToPly} />
+          <div className="flex shrink-0 items-center gap-1.5">
+            <VoiceBar mode="button" voice={voice} allowed={online} />
+            <ChatButton unread={unread} onClick={() => setChatOpen(true)} />
+            <ReviewNav compact ply={g.shownPly} total={moves.length} onChange={g.goToPly} />
+          </div>
         </div>
         {active && opponentOnline === false && (
           <p className="text-xs text-muted">Opponent disconnected. The clock keeps running.</p>
         )}
         {drawBar}
         {errorText && <p role="alert" className="text-sm text-highlight">{errorText}</p>}
-        <VoiceBar compact voice={voice} allowed={voiceAllowed} />
+        <VoiceBar mode="active" voice={voice} allowed={online} />
         <MoveStrip moves={g.sanMoves} />
         {active ? (
           <OnlineControls compact {...controlProps} />
@@ -491,18 +562,39 @@ function LiveGame({ gameId }) {
         {drawBar}
         {errorText && <p role="alert" className="text-sm text-highlight">{errorText}</p>}
         {active ? <OnlineControls {...controlProps} /> : afterGame}
-        <VoiceBar voice={voice} allowed={voiceAllowed} />
+        <VoiceBar voice={voice} allowed={online} />
         <ReviewNav enableKeys ply={g.shownPly} total={moves.length} onChange={g.goToPly} />
+
         <div className="flex min-h-0 flex-1 flex-col">
-          <h2 className="mb-2 font-display text-lg font-semibold">Moves</h2>
-          <MoveList
-            moves={g.sanMoves}
-            activePly={g.isLive ? null : g.shownPly}
-            onSelect={g.goToPly}
-            className="min-h-0 flex-1"
-          />
+          <div role="tablist" className="mb-2 flex gap-1 border-b border-white/10">
+            <button type="button" role="tab" aria-selected={sideTab === 'moves'} onClick={() => switchTab('moves')} className={tabClass('moves')}>
+              Moves
+            </button>
+            <button type="button" role="tab" aria-selected={sideTab === 'chat'} onClick={() => switchTab('chat')} className={tabClass('chat')}>
+              Chat
+              {unread > 0 && (
+                <span className="ml-1.5 rounded-full bg-flame px-1.5 py-0.5 text-[10px] font-bold text-bg">
+                  {unread > 9 ? '9+' : unread}
+                </span>
+              )}
+            </button>
+          </div>
+          {sideTab === 'moves' ? (
+            <MoveList
+              moves={g.sanMoves}
+              activePly={g.isLive ? null : g.shownPly}
+              onSelect={g.goToPly}
+              className="min-h-0 flex-1"
+            />
+          ) : (
+            chatPanel(false)
+          )}
         </div>
       </aside>
+
+      <ChatSheet open={chatOpen} onClose={closeChat}>
+        {chatPanel(true)}
+      </ChatSheet>
 
       <PromotionDialog
         open={!!g.pendingPromotion}

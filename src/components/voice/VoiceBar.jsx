@@ -18,12 +18,40 @@ const isProblem = (code) => code === 'connection_failed' || code.startsWith('mic
 const iconButton =
   'grid min-h-10 min-w-10 place-items-center rounded-lg border border-white/10 transition-colors hover:bg-elevated'
 
-export default function VoiceBar({ voice, allowed, compact = false }) {
+// mode: 'full' (everything), 'button' (only the small mic icon while idle),
+// 'active' (only the call bars and notices, shown while a call is happening)
+export default function VoiceBar({ voice, allowed, compact = false, mode = 'full' }) {
   const { phase, error, ready, muted, remoteMuted, audioBlocked } = voice
+  const idle = phase === 'idle'
 
   if (!allowed) {
-    return compact ? null : <p className="text-xs text-muted">Voice chat isn’t available for this game.</p>
+    return compact || mode !== 'full' ? null : (
+      <p className="text-xs text-muted">Voice chat isn’t available for this game.</p>
+    )
   }
+
+  if (mode === 'button') {
+    if (!idle) return null
+    return (
+      <button
+        type="button"
+        onClick={voice.start}
+        disabled={!ready}
+        aria-label="Start voice chat"
+        title={ready ? 'Start voice chat' : 'Voice is getting ready…'}
+        className={`${iconButton} text-muted hover:text-ink disabled:opacity-40`}
+      >
+        <MicIcon size={18} />
+      </button>
+    )
+  }
+
+  const note =
+    error && MESSAGES[error] ? (
+      <p role="alert" className={`mt-1.5 text-xs ${isProblem(error) ? 'text-highlight' : 'text-muted'}`}>
+        {MESSAGES[error]}
+      </p>
+    ) : null
 
   if (phase === 'ringing') {
     return (
@@ -82,6 +110,9 @@ export default function VoiceBar({ voice, allowed, compact = false }) {
     )
   }
 
+  // idle
+  if (mode === 'active') return note
+
   return (
     <div>
       <button
@@ -93,11 +124,7 @@ export default function VoiceBar({ voice, allowed, compact = false }) {
         <MicIcon size={18} />
         Start voice chat
       </button>
-      {error && MESSAGES[error] && (
-        <p role="alert" className={`mt-1.5 text-xs ${isProblem(error) ? 'text-highlight' : 'text-muted'}`}>
-          {MESSAGES[error]}
-        </p>
-      )}
+      {note}
     </div>
   )
 }

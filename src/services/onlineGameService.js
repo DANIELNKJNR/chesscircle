@@ -36,6 +36,11 @@ const MESSAGES = {
   aborted: 'The game was aborted.',
   search_expired: 'Your search timed out. Try again.',
   bad_request: 'Something went wrong with that request.',
+  invalid_message: 'Messages can be 1 to 300 characters.',
+  too_fast: 'Slow down a little.',
+  too_many: 'You’re sending a lot of messages. Wait a moment.',
+  chat_closed: 'Chat for this game has closed.',
+  chat_full: 'This chat has reached its message limit.',
   network_error: 'Connection problem. Check your internet and try again.',
 }
 
@@ -187,6 +192,38 @@ export function subscribeToGame({ gameId, userId, onGame, onMove, onPresence, on
       if (status === 'SUBSCRIBED') channel.track({ online_at: new Date().toISOString() })
     })
 
+  return () => {
+    supabase.removeChannel(channel)
+  }
+}
+
+// ----- In-game chat -----
+export async function getGameMessages(gameId) {
+  const { data, error } = await supabase
+    .from('game_messages')
+    .select('id, sender_id, body, created_at')
+    .eq('game_id', gameId)
+    .order('id', { ascending: false })
+    .limit(100)
+  if (error) throw new GameError(error.message)
+  return data.reverse()
+}
+
+export const sendGameMessage = (gameId, body) =>
+  rpc('send_game_message', { p_game_id: gameId, p_body: body })
+
+// New messages for one game. onReady fires on every (re)connection so callers can catch up.
+export function subscribeToChat({ gameId, onMessage, onReady }) {
+  const channel = supabase.channel(`chat:${gameId}`)
+  channel
+    .on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'game_messages', filter: `game_id=eq.${gameId}` },
+      (payload) => onMessage(payload.new),
+    )
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') onReady?.()
+    })
   return () => {
     supabase.removeChannel(channel)
   }
